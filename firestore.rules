@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTheme(theme) {
+      return theme in [
+        'emerald_gold',
+        'winter_forest',
+        'cranberry_holly',
+        'cream_gold',
+        'starry_night',
+        'frost_blue'
+      ];
+    }
+
+    function isValidKind(kind) {
+      return kind in [
+        'notes',
+        'checklist',
+        'photos',
+        'letter'
+      ];
+    }
+
+    function isValidNotebookPage(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.subtitle is string && data.subtitle.size() <= 160 &&
+             data.body is string && data.body.size() <= 8000 &&
+             data.theme is string && isValidTheme(data.theme) &&
+             data.kind is string && isValidKind(data.kind) &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 10000 &&
+             data.items is list && data.items.size() <= 60 &&
+             (data.items.size() == 0 || (data.items[0] is string && data.items[0].size() <= 300)) &&
+             data.photoFiles is list && data.photoFiles.size() <= 8 &&
+             (data.photoFiles.size() == 0 || (data.photoFiles[0] is string && data.photoFiles[0].size() <= 120)) &&
+             data.photoCaptions is list && data.photoCaptions.size() <= 8 &&
+             (data.photoCaptions.size() == 0 || (data.photoCaptions[0] is string && data.photoCaptions[0].size() <= 200)) &&
+             data.dateLabel is string && data.dateLabel.size() <= 40 &&
+             data.favorite is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNotebookCover(data) {
+      return data.notebookTitle is string && data.notebookTitle.size() >= 1 && data.notebookTitle.size() <= 80 &&
+             data.notebookSubtitle is string && data.notebookSubtitle.size() <= 140 &&
+             data.yearLabel is string && data.yearLabel.size() >= 1 && data.yearLabel.size() <= 20 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/pages/{pageId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(pageId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(pageId) &&
+                       incoming().keys().hasAll([
+                         'title', 'subtitle', 'body', 'theme', 'kind',
+                         'orderIndex', 'items', 'photoFiles', 'photoCaptions',
+                         'dateLabel', 'favorite', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'subtitle', 'body', 'theme', 'kind',
+                         'orderIndex', 'items', 'photoFiles', 'photoCaptions',
+                         'dateLabel', 'favorite', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidNotebookPage(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(pageId) &&
+                       isValidNotebookPage(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'subtitle', 'body', 'theme', 'kind',
+                         'orderIndex', 'items', 'photoFiles', 'photoCaptions',
+                         'dateLabel', 'favorite', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(pageId);
+    }
+
+    match /users/{userId}/meta/{metaId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(metaId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(metaId) &&
+                       incoming().keys().hasAll([
+                         'notebookTitle', 'notebookSubtitle', 'yearLabel',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'notebookTitle', 'notebookSubtitle', 'yearLabel',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidNotebookCover(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(metaId) &&
+                       isValidNotebookCover(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'notebookTitle', 'notebookSubtitle', 'yearLabel', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(metaId);
+    }
+  }
+}

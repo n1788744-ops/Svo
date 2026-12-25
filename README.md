@@ -1,11 +1,11 @@
-<div align="center">
+# Зимний блокнот
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Новогодний блокнот для Android с праздничными листками, фото в стиле Polaroid, анимацией падающих снежинок и экспортом в PDF.
 
-  <h1>Built with AI Studio</h2>
+## Скачать APK
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Готовый установочный файл находится прямо в репозитории:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- `apk/zimniy-bloknot.apk` (31 MB, debug-сборка)
 
-</div>
+Откройте файл `apk/zimniy-bloknot.apk` на GitHub и нажмите **Download raw file** (Скачать).

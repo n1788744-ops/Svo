@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "NotebookPage": {
+      "title": "NotebookPage",
+      "description": "A single festive sheet/page inside the user's New Year notebook with text, checklists, theme, and local photo references.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Page title (1-100 characters)."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Optional poetic subtitle or prompt (0-160 characters)."
+        },
+        "body": {
+          "type": "string",
+          "description": "Main journal text content (0-8000 characters)."
+        },
+        "theme": {
+          "type": "string",
+          "enum": [
+            "emerald_gold",
+            "winter_forest",
+            "cranberry_holly",
+            "cream_gold",
+            "starry_night",
+            "frost_blue"
+          ],
+          "description": "Festive paper visual theme identifier."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "notes",
+            "checklist",
+            "photos",
+            "letter"
+          ],
+          "description": "Sheet template layout type."
+        },
+        "orderIndex": {
+          "type": "integer",
+          "description": "Display ordering index (0-10000)."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded checklist items (up to 60 entries, formatted as '0|text' or '1|text')."
+        },
+        "photoFiles": {
+          "type": "array",
+          "description": "Bounded local photo filenames stored in app-internal filesDir/photos (up to 8 entries)."
+        },
+        "photoCaptions": {
+          "type": "array",
+          "description": "Bounded captions aligned with photoFiles (up to 8 entries)."
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Short human-readable date stamp on the sheet (0-40 characters)."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the sheet is bookmarked as favorite."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "body",
+        "theme",
+        "kind",
+        "orderIndex",
+        "items",
+        "photoFiles",
+        "photoCaptions",
+        "dateLabel",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NotebookCover": {
+      "title": "NotebookCover",
+      "description": "Personalized cover title, subtitle, and year metadata for the user's New Year notebook.",
+      "type": "object",
+      "properties": {
+        "notebookTitle": {
+          "type": "string",
+          "description": "Custom cover title (1-80 characters)."
+        },
+        "notebookSubtitle": {
+          "type": "string",
+          "description": "Custom cover dedication or subtitle (0-140 characters)."
+        },
+        "yearLabel": {
+          "type": "string",
+          "description": "Displayed holiday year (1-20 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "notebookTitle",
+        "notebookSubtitle",
+        "yearLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/pages/{pageId}": {
+      "schema": {
+        "$ref": "#/entities/NotebookPage"
+      },
+      "description": "User-isolated subcollection of festive New Year notebook pages."
+    },
+    "/users/{userId}/meta/{metaId}": {
+      "schema": {
+        "$ref": "#/entities/NotebookCover"
+      },
+      "description": "User-isolated notebook cover personalization document (metaId='cover')."
+    }
+  }
+}

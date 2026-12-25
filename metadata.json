@@ -1,0 +1,6 @@
+{
+  "name": "Зимний блокнот",
+  "description": "Красивый новогодний блокнот с праздничными страницами, добавлением фото, анимацией снежинок и экспортом в PDF",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
